@@ -3,7 +3,7 @@ import numpy as np
 
 
 sixth_orbital_columns = [
-    (1,20,'s','j2000'),                     # 2000 Coordinates
+    (1,18,'s','j2000'),                     # 2000 Coordinates (cols 1-18)
     (20,29,'s','id'),                       # WDS Id
     (31,45,'s','discoverer'),               # Discover designation and components, or other catalog designation.
     (46,51,'i','ads_id'),                   # ADS (Aitken Double Star catalog) number.
