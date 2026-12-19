@@ -1,0 +1,93 @@
+// Data and decision flow of the ORB6 -> WDS join (prepare_wds, prepare_orb6, join_to_wds).
+// Render: dot -Tsvg orb6-wds-join.dot -o orb6-wds-join.svg
+// Counts are from the full run (WDS 2025-09-24, ORB6 2025-11-18).
+digraph join01 {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.4,
+         bgcolor="white", pad=0.3, newrank=true];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled",
+         fillcolor="#eef3fb", color="#4a6a9a", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=10, color="#555555", arrowsize=0.7];
+
+  // ---------- inputs
+  wds_raw  [label="wdsweb_summ2.txt\n157,237 pairs", shape=cylinder, fillcolor="#e6e6e6", color="#777777"];
+  orb_raw  [label="orb6orbits.txt\n4,051 orbits", shape=cylinder, fillcolor="#e6e6e6", color="#777777"];
+  {rank=same; wds_raw; orb_raw}
+
+  // ---------- WDS preparation
+  subgraph cluster_wds {
+    label="Prepare WDS  (prepare_wds)"; style="rounded,dashed"; color="#999999"; fontcolor="#444444";
+    w_parse [label="Parse fixed-width lines\n(parse_wdsweb)"];
+    w_disc  [label="Discoverer: remove spaces\nHLD  60 → HLD60"];
+    w_comp  [label="Components: normalise\nblank → AB,  Aa1,2 → Aa1,Aa2"];
+    w_key   [label="pair_key = wds_id + discoverer + components\nwds_row, key_duplicate, n_pairs_in_system"];
+    w_parse -> w_disc -> w_comp -> w_key;
+  }
+
+  // ---------- ORB6 preparation
+  subgraph cluster_orb {
+    label="Prepare ORB6  (prepare_orb6)"; style="rounded,dashed"; color="#999999"; fontcolor="#444444";
+    o_parse [label="Parse fixed-width lines\n(parse_sixth_orbital; L-11)"];
+    o_split [label="Split designation (cols 31–44)\nfirst 7 chars → discoverer, rest → components"];
+    o_comp  [label="Components: same normalisation as WDS\n(raw field kept as components_raw)"];
+    o_pref  [label="orbit_preferred: one per (wds_id, discoverer, components)\nlowest grade (7, 8, 9 last) → latest last_date → file order\n(L-08)"];
+    o_parse -> o_split -> o_comp -> o_pref;
+  }
+
+  wds_raw -> w_parse;
+  orb_raw -> o_parse;
+
+  discset [label="Set of all WDS discoverer codes\n(wds_discoverers: pass the full WDS's\nset when the WDS table is a subset)",
+           shape=note, fillcolor="#fff7e0", color="#b08a2e"];
+  w_disc -> discset [style=dashed];
+
+  wds_out [label="WDS table\n(prepare_wds)", shape=cylinder, fillcolor="#dff0df", color="#3d8a3d"];
+  w_key -> wds_out;
+
+  // ---------- join
+  subgraph cluster_join {
+    label="Tiered join, for each ORB6 row  (join_to_wds, L-09)"; style="rounded"; color="#4a6a9a"; fontcolor="#2a4a7a";
+    node [shape=diamond, fillcolor="#fff4cc", color="#b08a2e", margin="0.02,0.02", fontsize=10];
+    t1   [label="Tier 1\nwds_id + discoverer +\ncomponents equals a\nWDS pair_key?"];
+    t2a  [label="Tier 2\nraw components\nfield blank?"];
+    t2b  [label="WDS rows with this\n(wds_id, components)\nshare one pair_key?"];
+    t3a  [label="Tier 3\nsystem has exactly\none WDS pair?"];
+    t3b  [label="ORB6 discoverer is a\nWDS discoverer code\nanywhere?"];
+    sysx [label="wds_id present\nin the WDS?"];
+
+    node [shape=box, style="rounded,filled", margin="0.15,0.06", fontsize=11];
+    r_exact [label="exact\n3,465 rows", fillcolor="#cfe8cf", color="#3d8a3d"];
+    r_idc   [label="id+components\n0 rows", fillcolor="#cfe8cf", color="#3d8a3d"];
+    r_id    [label="id_only_single_pair\n77 rows", fillcolor="#cfe8cf", color="#3d8a3d"];
+    r_none  [label="none\n509 rows  (wds_row masked)", fillcolor="#f6d5d5", color="#a04040"];
+    n_nosys [label="no WDS system\n318 (mostly grade-9\nastrometric orbits)", fillcolor="#f6d5d5", color="#a04040"];
+    n_nomat [label="not matched\n191 (inner subsystems,\nforeign names)", fillcolor="#f6d5d5", color="#a04040"];
+
+    t1  -> r_exact [label=" yes"];
+    t1  -> t2a     [label=" no"];
+    t2a -> t3a     [label=" yes: a blank → AB\n does not say which pair\n (107 Psc case)"];
+    t2a -> t2b     [label=" no"];
+    t2b -> r_idc   [label=" yes"];
+    t2b -> t3a     [label=" no"];
+    t3a -> t3b     [label=" yes"];
+    t3a -> r_none  [label=" no"];
+    t3b -> r_none  [label=" yes: a real WDS name\n for a pair not in WDS\n (HO 3 Aa,Ab case)"];
+    t3b -> r_id    [label=" no: foreign name\n (alp Phe, LTT 9831)"];
+    r_none -> sysx;
+    sysx -> n_nosys [label=" no"];
+    sysx -> n_nomat [label=" yes"];
+  }
+
+  o_pref  -> t1;
+  wds_out -> t1  [style=dashed, label=" pair_key", constraint=false];
+  discset -> t3b [style=dashed];
+
+  // ---------- outputs
+  orb_out [label="join_to_wds output\nevery orbit + wds_row, join_method,\nwds_system_exists, orbit_preferred",
+           shape=cylinder, fillcolor="#dff0df", color="#3d8a3d"];
+  unj_out [label="join_method == 'none'\nthe 509 unjoined rows",
+           shape=cylinder, fillcolor="#dff0df", color="#3d8a3d"];
+  {r_exact r_idc r_id} -> orb_out;
+  n_nosys -> unj_out;
+  n_nomat -> unj_out;
+  n_nosys -> orb_out [style=invis];
+}

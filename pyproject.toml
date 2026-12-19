@@ -4,20 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wds-astropy-table"
-version = "0.2.0"
+version = "0.3.0"
 authors = [
   { name="Adam Brown", email="adamarthurryan@gmail.com" },
 ]
+requires-python = ">=3.11"
 dependencies = [
     "astropy",
-    "numpy",
+    "numpy>=2.0",
 ]
-description = "A simple package to parse the WDS catalog into an astropy table"
+description = "Parse and condition the WDS summary and the Sixth Orbit Catalog (ORB6) as astropy tables"
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 readme = "README.md"
+
+[project.optional-dependencies]
+test = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["wds_astropy_table*"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
