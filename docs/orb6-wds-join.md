@@ -90,7 +90,7 @@ It also adds:
 
 - `key_duplicate`: true where more than one WDS row has the same key. The join always takes the first such row.
 - `n_pairs_in_system`: the number of WDS rows that share the WDS ID.
-- `wds_row`: the 0-based row number in the WDS file, the stable identifier of a WDS pair. The join's output points to WDS pairs by `wds_row`.
+- `wds_row`: the 0-based row number in the WDS file, counted from the first data line (catalogue line `meta['header_lines'] + wds_row + 1`, L-13), the stable identifier of a WDS pair. The join's output points to WDS pairs by `wds_row`.
 
 ### 3.4 Preferred orbit (L-08)
 

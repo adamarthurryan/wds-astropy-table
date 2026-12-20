@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 
+
+Non-breaking. 
+
+- Examples: `example/gaia_cross_reference.ipynb` (WDS ↔ Gaia DR3 look-ups with
+  `parse_wds_comp_dr3`), `example/wds_summary.ipynb`, `example/orb6_orbits.ipynb` and
+  `example/orb6_wds_join.ipynb` (the conditioned WDS and ORB6 tables and their join).
+
+
+## 0.3.1 (2026-12-19, not yet tagged)
 
 Non-breaking.
 
@@ -17,6 +26,7 @@ Non-breaking.
   `prepare_orb6` keep the raw table's `meta`.
 - Tests: `tests/test_wds_comp_dr3.py`, `tests/data/wds_comp_dr3_sample.txt`,
   `tests/test_wdsweb.py`.
+- `__version__` is 0.3.1.
 
 ## 0.3.0 (unreleased)
 

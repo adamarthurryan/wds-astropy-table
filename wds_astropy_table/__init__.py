@@ -14,4 +14,4 @@ from .orb6_conventions import (JD_OFFSET, NODE_EQUINOX_DEFAULT, PRECESSION_N_ARC
                                PRECESSION_PA_DEG_PER_YR, T0_CODES, precess_node,
                                precess_position_angle, t0_error_years, t0_julian_year)
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"

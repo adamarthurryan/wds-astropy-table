@@ -10,7 +10,7 @@ format document `orb6format.txt` ("format of text version"), both from the USNO.
 ## Decisions
 
 ### L-01 Conditioning beside the raw parsers
-- **Choice:** the raw parsers `parse_wdsweb` and `parse_sixth_orbital` return the fixed-width fields as they are and do not change. Four modules sit beside them: `wds_prepare` (typed, masked, unit-carrying WDS table), `orb6_prepare` (the same for ORB6), `orb6_join` (ORB6 → WDS) and `orb6_conventions` (T0 unit codes, node equinox). `load_wds(path)` and `load_orb6(path)` are parse + prepare; the path is required.
+- **Choice:** the raw parsers `parse_wdsweb`, `parse_sixth_orbital` and (since 0.3.1) `parse_wds_comp_dr3` (L-12) return the fixed-width fields as they are; their columns do not change (0.3.1 changed only where `parse_wdsweb` finds the first data line, L-13). Four modules sit beside them: `wds_prepare` (typed, masked, unit-carrying WDS table), `orb6_prepare` (the same for ORB6), `orb6_join` (ORB6 → WDS) and `orb6_conventions` (T0 unit codes, node equinox). `load_wds(path)` and `load_orb6(path)` are parse + prepare; the path is required.
 - **Why:** existing users of the raw parsers are not affected (0.3.0 is non-breaking), and the conditioning has one home that every analysis can share.
 - **Requirements:** numpy ≥ 2.0 (vectorised `np.strings`), Python ≥ 3.11.
 

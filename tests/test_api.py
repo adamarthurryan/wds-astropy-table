@@ -1,4 +1,4 @@
-"""The public interface of 0.3.0: names and required paths."""
+"""The public interface of 0.3.1: names and required paths."""
 import inspect
 
 import pytest
@@ -39,4 +39,4 @@ def test_no_default_paths(func):
 def test_version():
     from importlib.metadata import version
 
-    assert wds_astropy_table.__version__ == version("wds-astropy-table") == "0.3.0"
+    assert wds_astropy_table.__version__ == version("wds-astropy-table") == "0.3.1"
