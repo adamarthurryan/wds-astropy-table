@@ -7,11 +7,12 @@ from astropy.table import Table
 # data_start: optional compiled regex; after the header_lines, further lines are skipped
 #   until the first line that it matches (so a file with an extra or missing header line
 #   still parses). Lines after the first data line are never skipped.
-# The number of lines skipped is recorded in table.meta['header_lines'].
+# The number of lines skipped is recorded in table.meta['header_lines'], and their text
+# (without line endings) in table.meta['header'].
 def parse_file(filename, columns, header_lines, data_start=None):
    with open(filename, "r") as file:
       line_num = 0
-      skipped = 0
+      header = []
       in_data = False
       rows = []
       #read the file line by line
@@ -20,7 +21,7 @@ def parse_file(filename, columns, header_lines, data_start=None):
          #skip the header
          if not in_data:
             if line_num <= header_lines or (data_start is not None and not data_start.match(line)):
-               skipped += 1
+               header.append(line.rstrip('\r\n'))
                continue
             in_data = True
 
@@ -29,7 +30,8 @@ def parse_file(filename, columns, header_lines, data_start=None):
       
       # load data into an astropy table
       table = Table(rows=rows)
-      table.meta['header_lines'] = skipped
+      table.meta['header_lines'] = len(header)
+      table.meta['header'] = header
 
       return table
 
