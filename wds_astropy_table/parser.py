@@ -3,31 +3,45 @@ from astropy.table import Table
 # column format per https://www.astro.gsu.edu/wds/Webtextfiles/wdsweb_format.txt
 
 # parse the file and return an array of rows
-def parse_file(filename, columns, header_lines):
+# header_lines: the number of lines to skip at the top of the file.
+# data_start: optional compiled regex; after the header_lines, further lines are skipped
+#   until the first line that it matches (so a file with an extra or missing header line
+#   still parses). Lines after the first data line are never skipped.
+# The number of lines skipped is recorded in table.meta['header_lines'].
+def parse_file(filename, columns, header_lines, data_start=None):
    with open(filename, "r") as file:
       line_num = 0
+      skipped = 0
+      in_data = False
       rows = []
       #read the file line by line
       for line in file:
          line_num += 1
          #skip the header
-         if line_num <= header_lines: 
-            continue
+         if not in_data:
+            if line_num <= header_lines or (data_start is not None and not data_start.match(line)):
+               skipped += 1
+               continue
+            in_data = True
 
          row = parse_line(line_num, line, columns)
          rows.append(row)
       
       # load data into an astropy table
       table = Table(rows=rows)
+      table.meta['header_lines'] = skipped
 
       return table
 
 # parse a line and return a dictionary of fields
+# end=None reads the field to the end of the line (for a variable-width last field)
 def parse_line(line_num, line, columns):
    row = {}
    for column in columns:
       (start,end,format,key) = column
-      if end<=len(line):
+      if end is None:
+         row[key] = parse_field(line_num, line[start-1:].rstrip('\r\n'), format)
+      elif end<=len(line):
          data_str = line[start-1:end]
          data = parse_field(line_num, data_str, format)
          row[key]=data

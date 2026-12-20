@@ -61,6 +61,15 @@ format document `orb6format.txt` ("format of text version"), both from the USNO.
 - **History (0.2.x):** `j2000` was read from cols 1–20 and picked up the first digit of the WDS ID; `period` started at col 82 (33 periods ≥ 10,000 lost their first digit); `period_error` at col 95 (54 rows), `semi_major_error` at col 117 (7 rows), `time_periastron_error` at col 177 (32 rows); `node` and `lon_periastron` included the flag column, so 30 and 52 values were masked. All fixed.
 - **Remaining:** four catalogue rows are misaligned beyond any layout fix (13088+0513 VSP2021a, 17457−2900 PkO2022, two rows of 17563−1549 WAI2023), and 22479−5705 B 2059 has `--.` in its eccentricity error; their unreadable fields are masked.
 
+### L-12 Layout of `wds_comp_dr3.txt`
+- **Choice:** `parse_wds_comp_dr3` is a raw parser like the other two: one row per line, fields as they are. No format document for the file could be found, so its column boundaries were read from the file itself (all 287,699 lines of the copy downloaded 2026-12-19, which has no header). Cols 1–37 and 59–130 match `wdsweb_summ2.txt`. Col 18–22 holds one component (`A`, `Ca`), not a pair. The position angle and separation are a single F6.2 / F8.3 pair (cols 39–44, 46–53) and are named `last_pa`, `last_sep`: they agree with the summary's last measure (BU 860: 107.30 / 6.594 against 107 / 6.6), and they are not capped at 999.9″ (WIS 1: 1135.200). Col 113–130 is this component's own position. `type_code` (cols 132–133) is always `**`, and its meaning is not documented. `role` (col 134) is `p` or `s` and is taken to mark the pair's primary or secondary: a primary has a `p` line with its first pair, and each secondary an `s` line with the same pair fields; later pairs of the same primary have only the `s` line (ES 2543 AC). The component positions agree with the pair's `last_pa` and `last_sep` (pairs wider than 5″: median PA difference 0.08°), but 85% of those last measures are dated 2015 or 2016, Gaia's epoch, so this does not show how the positions were obtained.
+- **Gaia tail:** after col 134, the line ends in ` DR3 <source_id>` (234,552 lines; 15–19 digits), or `.` with no source (53,147), or, on three lines (FOX 138C, TOK 271C, STF1819B), `<TAB>Gaia DR3 <source_id>`. Because the width varies, the field runs to the end of the line (`end=None` in the column list, new in `parser.py`), and it is decoded into `gaia_release` (`DR3`, or empty) and `gaia_source_id`. `gaia_source_id` is a masked int64 column: the generic `'i'` format turns a missing value into a float NaN, and as float64 a 19-digit source ID loses its last digits. A tail that cannot be decoded is masked with a warning; none occur in the copy at hand.
+- **Note:** a component in several pairs has one line per pair (STT 547D in AD and BD), so (`id`, `discoverer`, `component`) is not unique.
+
+### L-13 Header of the WDS summary found by content
+- **Choice:** `parse_wdsweb` skips every line before the first one that starts with a WDS identifier (`ddddd±dddd`), not a fixed four lines. The number of lines skipped is in `table.meta['header_lines']`, and `prepare_wds` and `prepare_orb6` keep the raw table's `meta`, so `wds_row` n is catalogue line `header_lines + n + 1`. Lines after the first data line are never skipped: a malformed line inside the data still gives a row. `wdsweb_header_lines = 4` stays as the documented count. `parse_file` takes the pattern as `data_start`; `parse_sixth_orbital` and `parse_wds_comp_dr3` still skip a fixed count (7 and 0).
+- **Why:** the download of 2026-12-19 starts with an extra `<pre>` line, so the fourth line skipped was a header line and the fifth (blank) became a junk first row (`wds_id` `0.0`, 157,995 rows instead of 157,994).
+
 ## Open issues
 
 - **Unjoined ORB6 orbits.** 509 of 4,051 orbits have `join_method = 'none'`: 318 have a WDS ID with no row in the WDS summary (305 grade 9, 10 grade 7, 3 grade 8; mostly astrometric binaries such as LTT 9831 and alp Phe), and 191 have a WDS system but no matching pair (114 WDS designations whose components are not in the WDS summary, mostly inner subsystems, and 77 non-WDS names in systems with more than one pair). The 114 inner-subsystem rows could be reviewed by hand. Also noted: LTT 9831 has a = 14.31 with unit `a` (arcsec), probably mas mislabelled; it is kept as stated.
@@ -137,3 +146,19 @@ format document `orb6format.txt` ("format of text version"), both from the USNO.
 | `wds_system_exists` | bool | The orbit's `wds_id` occurs in the WDS table |
 
 `join_summary(joined)` returns the row count of each `join_method`, plus `none_no_wds_system`, `none_not_matched` and `system_exists`.
+
+### `parse_wds_comp_dr3` (raw; one row per line of `wds_comp_dr3.txt`)
+
+| Column | Type | Notes |
+|---|---|---|
+| `id`, `discoverer` | str | As in `parse_wdsweb` |
+| `component` | str | This component's label (cols 18–22) |
+| `first_date`, `last_date`, `num_obs` | int | Of the pair |
+| `last_pa`, `last_sep` | float | Of the pair; deg (−1.00 = none) and arcsec |
+| `pri_mag`, `sec_mag`, `spectral`, `pri_pm_ra`, `pri_pm_dec`, `sec_pm_ra`, `sec_pm_dec`, `dm`, `notes` | | Of the pair, as in `parse_wdsweb` (NaN where blank) |
+| `j2000` | str | This component's J2000 arcsecond coordinates |
+| `type_code` | str | `**` |
+| `role` | str | `p` primary, `s` secondary of the pair |
+| `gaia_release` | str | `DR3`, or empty when there is no source |
+| `gaia_source_id` | int64, masked | Gaia source ID; masked when there is none (L-12) |
+| `discoverer_normalized` | str | `discoverer` without blanks |

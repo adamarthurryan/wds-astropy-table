@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+Non-breaking.
+
+- New raw parser `parse_wds_comp_dr3(filename)` (module `wds_comp_dr3`) for
+  `wds_comp_dr3.txt`, the WDS components with their J2000 positions and Gaia DR3 source
+  IDs: one row per line, the summary fields of the pair plus `component`, `j2000`,
+  `role`, `gaia_release` and `gaia_source_id` (masked int64). Layout in
+  `docs/conventions.md`, L-12.
+- `parser.parse_file`: a column may end at `None`, reading to the end of the line.
+- `parse_wdsweb` finds the end of the header by content: it skips every line before the
+  first one that starts with a WDS identifier (L-13). Downloads that start with an extra
+  `<pre>` line gave a junk first row before. `parse_file` takes this as `data_start`,
+  and records the lines skipped in `table.meta['header_lines']`; `prepare_wds` and
+  `prepare_orb6` keep the raw table's `meta`.
+- Tests: `tests/test_wds_comp_dr3.py`, `tests/data/wds_comp_dr3_sample.txt`,
+  `tests/test_wdsweb.py`.
+
 ## 0.3.0 (unreleased)
 
 Non-breaking: `parse_wdsweb` and `parse_sixth_orbital` are unchanged.

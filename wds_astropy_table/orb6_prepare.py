@@ -117,7 +117,7 @@ def prepare_orb6(raw: Table) -> Table:
     Returns a new table with the columns listed in docs/conventions.md ("Column reference:
     prepare_orb6"; the join columns are added by :func:`orb6_join.join_to_wds`); ``raw`` is not modified."""
     n = len(raw)
-    out = Table()
+    out = Table(meta=dict(raw.meta))
     out["orb6_row"] = Column(np.arange(n, dtype=np.int64))
     out["wds_id"] = np.asarray(raw["id"], dtype=str)
     dd = np.asarray(raw["discoverer"], dtype=str)

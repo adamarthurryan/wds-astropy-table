@@ -215,7 +215,7 @@ def prepare_wds(raw: Table) -> Table:
     reference: prepare_wds"); ``raw`` is not modified.
     """
     n = len(raw)
-    out = Table()
+    out = Table(meta=dict(raw.meta))
     out["wds_row"] = Column(np.arange(n, dtype=np.int64))
     wds_id = np.asarray(raw["id"], dtype=str)
     out["wds_id"] = wds_id

@@ -2,6 +2,8 @@ from .wdsweb import parse_wdsweb
 
 from .sixth_orbital import parse_sixth_orbital
 
+from .wds_comp_dr3 import parse_wds_comp_dr3
+
 from .wds_prepare import (NOTE_CODES, P_FACTOR, is_multiple_label, load_wds,
                           normalise_components, note_flags, parse_arcsec_coords,
                           prepare_wds, proper_motions, split_components)

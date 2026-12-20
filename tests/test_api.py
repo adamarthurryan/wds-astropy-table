@@ -6,7 +6,7 @@ import pytest
 import wds_astropy_table
 
 PUBLIC_NAMES = [
-    "parse_wdsweb", "parse_sixth_orbital",
+    "parse_wdsweb", "parse_sixth_orbital", "parse_wds_comp_dr3",
     # wds_prepare
     "load_wds", "prepare_wds", "parse_arcsec_coords", "normalise_components",
     "split_components", "is_multiple_label", "note_flags", "proper_motions",

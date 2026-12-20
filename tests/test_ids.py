@@ -29,7 +29,7 @@ def _files():
 def test_conventions_headings_numbered_in_order():
     ids = HEADING_RE.findall(CONVENTIONS.read_text(encoding="utf-8"))
     assert ids == [f"L-{i:02d}" for i in range(1, len(ids) + 1)]
-    assert len(ids) == 11
+    assert len(ids) == 13
 
 
 def test_every_cited_id_is_defined():
